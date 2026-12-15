@@ -17,8 +17,8 @@ RED = (255, 0, 0)
 G = 10000
 dt = 0.05
 
-canvasHEIGHT = 1000
-canvasWIDTH = 800
+canvasHEIGHT = 4000
+canvasWIDTH = 3200
 
 canvas = pygame.Surface((canvasHEIGHT, canvasWIDTH)) 
 
@@ -74,12 +74,12 @@ class Planet:
 
 planets = []
 
-totalplanets = 3
+totalplanets = 50
 
 for i in range(totalplanets):
     mass = random.randint(1, 20)
     radius = int(mass / 1.2)
-    planets.append(Planet(random.randint(1, WIDTH), random.randint(1, HEIGHT), 0, 0, mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
+    planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), 0, 0, mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
     # int(random.randint(0, 10)), int(random.randint(0, 10))
 
 clock = pygame.time.Clock()
@@ -98,7 +98,7 @@ while running:
                     planets.remove(other_planet)
                     planet.radius += other_planet.radius
                     planet.mass += other_planet.mass
-                    planet.vx = ((planet.vx * planet.mass) + (other_planet.vx * other_planet.mass)) / (planet.mass + other_planet.mass)
+                    planet.vx = ((planet.vx * planet.mass) + (other_planet.vx * other_planet.mass))/ (planet.mass + other_planet.mass)
                     planet.vy = ((planet.vy * planet.mass) + (other_planet.vy * other_planet.mass)) / (planet.mass + other_planet.mass)
 
     for planet in planets:
