@@ -1,6 +1,7 @@
 import pygame
 import sys
 import math
+import random
 
 pygame.init()
 
@@ -15,6 +16,14 @@ RED = (255, 0, 0)
 
 G = 10000
 dt = 0.05
+
+canvasHEIGHT = 4000
+canvasWIDTH = 3200
+
+canvas = pygame.Surface((canvasHEIGHT, canvasWIDTH)) 
+
+font = pygame.font.SysFont(None, 48)
+
 
 class Planet:
     def __init__(self, x, y, vx, vy, mass, radius, color):
@@ -36,7 +45,7 @@ class Planet:
         if dist == 0:
             return False
         
-        if dist < ((self.radius + target.radius) / 2):
+        if dist < self.radius + target.radius:
             return False
         
         softening = 100 # This is a buffer so we don't divide by 0 because gravitational force is infinite when distance is 0
@@ -63,11 +72,12 @@ class Planet:
 
         pygame.draw.circle(surface, self.color, (int(self.x), int(self.y)), self.radius)
 
-planets = [
-    Planet(500, 400, 0, 0, 10, 50, BLUE),
-    Planet(100, 200, 1, 10, 10, 50, YELLOW),
-    Planet(600, 100, 0, 0, 50, 10, RED)
-]
+planets = []
+
+totalplanets = 150
+
+for i in range(totalplanets):
+    planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), random.randint(0, 25), random.randint(0, 100), random.randint(1, 300), 10, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
 
 clock = pygame.time.Clock()
 running = True
@@ -87,13 +97,20 @@ while running:
     for planet in planets:
         planet.update()
 
+    canvas.fill((0, 0, 0))
+
     screen.fill(BLACK)
     for planet in planets:
-        planet.draw(screen)
+        planet.draw(canvas)
 
+    pygame.transform.scale(canvas, (1000, 800), screen)
+    
+    clock.tick(60)
+    text_surface = font.render(f"{round(clock.get_fps(), 0)} fps", True, (255, 255, 255))
+    text_rect = text_surface.get_rect(center=(900, 700))
+    screen.blit(text_surface, text_rect)
 
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()
 sys.exit()
