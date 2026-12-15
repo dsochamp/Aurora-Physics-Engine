@@ -13,10 +13,14 @@ BLUE = (50, 150, 255)
 
 # Physics Constants
 
-g = 100 # The Gravitational Force Constant
+g = 500 # The Gravitational Force Constant
 e = 0.8 # Ratio of the speed of the ball before and after a collision
 friction = 0.9
 dt = 0.05 # Time intervals to calculate at
+
+x = WIDTH // 3
+y = HEIGHT // 2
+circle_radius = 10
 
 clock = pygame.time.Clock()
 running = True
@@ -29,12 +33,8 @@ while running:
 
     screen.fill(WHITE)
 
-    x = WIDTH // 3 * i
-    y = HEIGHT // 2 * i
-    circle_radius = 10 * i
-
-    vx = 1 * (i / 2)
-    vy = 0.1 * (i / 2)
+    vx = 10
+    vy = 0.1
 
     vy += g * dt
 
