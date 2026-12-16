@@ -1,4 +1,5 @@
 import pygame
+import questionary
 import sys
 import math
 import random
@@ -47,6 +48,16 @@ class Planet:
         
         if dist <= (self.radius + target.radius) or self.x == target.x and self.y == target.y:
             return "Merge"
+
+        if self.x > WIDTH:
+            self.x = 0
+        elif self.x < 0:
+            self.x = WIDTH
+
+        if self.y > HEIGHT:
+            self.y = 0
+        elif self.y < 0:
+            self.y = HEIGHT
         
         softening = 10 # This is a buffer so we don't divide by 0 because gravitational force is infinite when distance is 0
         force = (G * self.mass * target.mass) / (dist_sq + softening) # Gravitational force formula is G * (m1 * m2) / distance square
@@ -74,12 +85,29 @@ class Planet:
 
 planets = []
 
+orbitalselection = questionary.rawselect(
+    "Which orbital simulation would you like to see?",
+    choices=["Slingshot", "Binary System", "Trojan Asteroids", "Figure Eight", "Double Binary", "Rings", "Moons", "Rogue Star", "Other"],
+).ask()
+
+setup = input("")
+
 totalplanets = int(input("How many planets would you like to simulate? "))
 
 for i in range(totalplanets):
     mass = random.randint(1, 20)
     radius = int(mass / 1.2)
     planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), int(random.randint(0, 10)), int(random.randint(0, 10)), mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
+
+planets = [
+    # The slingshot giant
+    Planet(150, 400, 25, 0, 60, 18, YELLOW),
+
+    # Probes
+    Planet(850, 220, -35, 0, 0.01, 4, BLUE),
+    Planet(850, 260, -35, 0, 0.01, 4, (120, 220, 120)),
+    Planet(850, 300, -35, 0, 0.01, 4, (200, 130, 255)),
+]
 
 clock = pygame.time.Clock()
 running = True
