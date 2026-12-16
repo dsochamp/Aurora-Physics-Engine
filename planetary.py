@@ -4,10 +4,7 @@ import sys
 import math
 import random
 
-pygame.init()
-
 WIDTH, HEIGHT = 1000, 800
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
 
 BLACK = (0, 0, 0)
 YELLOW = (255, 210, 50)
@@ -20,11 +17,6 @@ dt = 0.05
 
 canvasHEIGHT = 800
 canvasWIDTH = 1000
-
-canvas = pygame.Surface((canvasWIDTH, canvasHEIGHT)) 
-
-font = pygame.font.SysFont(None, 48)
-
 
 class Planet:
     def __init__(self, x, y, vx, vy, mass, radius, color):
@@ -49,16 +41,6 @@ class Planet:
         if dist <= (self.radius + target.radius) or self.x == target.x and self.y == target.y:
             return "Merge"
 
-        if self.x > WIDTH:
-            self.x = 0
-        elif self.x < 0:
-            self.x = WIDTH
-
-        if self.y > HEIGHT:
-            self.y = 0
-        elif self.y < 0:
-            self.y = HEIGHT
-        
         softening = 10 # This is a buffer so we don't divide by 0 because gravitational force is infinite when distance is 0
         force = (G * self.mass * target.mass) / (dist_sq + softening) # Gravitational force formula is G * (m1 * m2) / distance square
         
@@ -73,15 +55,29 @@ class Planet:
         self.x += self.vx * dt
         self.y += self.vy * dt
 
-        self.trail.append((int(self.x),(int(self.y))))
-        if len(self.trail) > 300:
-            self.trail.pop(0)
+        if self.x > WIDTH:
+            self.x = 0
+            self.trail = []
+        elif self.x < 0:
+            self.x = WIDTH
+            self.trail = []
+        elif self.y > HEIGHT:
+            self.y = 0
+            self.trail = []
+        elif self.y < 0:
+            self.y = HEIGHT
+            self.trail = []
+        else:
+            self.trail.append((int(self.x),(int(self.y))))
+            if len(self.trail) > 300:
+                self.trail.pop(0)
 
     def draw(self, surface):
         if len(self.trail) > 1:
             pygame.draw.lines(surface, GRAY, False, self.trail, 1) #More tails!
 
         pygame.draw.circle(surface, self.color, (int(self.x), int(self.y)), self.radius)
+
 
 planets = []
 
@@ -90,24 +86,35 @@ orbitalselection = questionary.rawselect(
     choices=["Slingshot", "Binary System", "Trojan Asteroids", "Figure Eight", "Double Binary", "Rings", "Moons", "Rogue Star", "Other"],
 ).ask()
 
-setup = input("")
+if orbitalselection == "Other":
+    totalplanets = int(input("How many planets would you like to simulate? "))
 
-totalplanets = int(input("How many planets would you like to simulate? "))
+    for i in range(totalplanets):
+        mass = random.randint(1, 20)
+        radius = int(mass / 1.2)
+        planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), int(random.randint(0, 10)), int(random.randint(0, 10)), mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
 
-for i in range(totalplanets):
-    mass = random.randint(1, 20)
-    radius = int(mass / 1.2)
-    planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), int(random.randint(0, 10)), int(random.randint(0, 10)), mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
+elif orbitalselection == "Slingshot":
+    planets = [
+        # The slingshot giant
+        Planet(150, 400, 25, 0, 60, 18, YELLOW),
 
-planets = [
-    # The slingshot giant
-    Planet(150, 400, 25, 0, 60, 18, YELLOW),
+        # Probes
+        Planet(850, 220, -35, 0, 0.01, 4, BLUE),
+        Planet(850, 260, -35, 0, 0.01, 4, (120, 220, 120)),
+        Planet(850, 300, -35, 0, 0.01, 4, (200, 130, 255)),
+    ]
 
-    # Probes
-    Planet(850, 220, -35, 0, 0.01, 4, BLUE),
-    Planet(850, 260, -35, 0, 0.01, 4, (120, 220, 120)),
-    Planet(850, 300, -35, 0, 0.01, 4, (200, 130, 255)),
-]
+
+pygame.init()
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+
+
+canvas = pygame.Surface((canvasWIDTH, canvasHEIGHT)) 
+
+font = pygame.font.SysFont(None, 48)
+
 
 clock = pygame.time.Clock()
 running = True
