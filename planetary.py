@@ -17,10 +17,10 @@ RED = (255, 0, 0)
 G = 10000
 dt = 0.05
 
-canvasHEIGHT = 4000
-canvasWIDTH = 3200
+canvasHEIGHT = 800
+canvasWIDTH = 1000
 
-canvas = pygame.Surface((canvasHEIGHT, canvasWIDTH)) 
+canvas = pygame.Surface((canvasWIDTH, canvasHEIGHT)) 
 
 font = pygame.font.SysFont(None, 48)
 
@@ -89,16 +89,66 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+    new_planets = []
+
+    to_remove = set()
+
     for planet in planets:
+        if planet in to_remove:
+            continue
         for other_planet in planets:
-            if planet != other_planet:
+            if planet != other_planet and other_planet not in to_remove:
                 collided = planet.apply_gravity(other_planet)
                 if collided == "Merge":
-                    planets.remove(other_planet)
-                    planet.radius += other_planet.radius
-                    planet.mass += other_planet.mass
-                    planet.vx = ((planet.vx * planet.mass) + (other_planet.vx * other_planet.mass))/ (planet.mass + other_planet.mass)
-                    planet.vy = ((planet.vy * planet.mass) + (other_planet.vy * other_planet.mass)) / (planet.mass + other_planet.mass)
+
+                    dx = other_planet.x - planet.x
+                    dy = other_planet.y - planet.y
+                    dist = math.hypot(dx, dy)
+
+                    if dist == 0:
+                        nx, ny = 1.0, 0.0
+                    else: 
+                        nx, ny = dx / dist, dy / dist
+
+                    perp_dirs = [(-ny, -nx), (ny, -nx)]
+
+                    # Conversation of mass
+                    total_mass = planet.mass + other_planet.mass
+
+                    planet.vx = ((planet.vx * planet.mass) + (other_planet.vx * other_planet.mass)) / total_mass
+                    planet.vy = ((planet.vy * planet.mass) + (other_planet.vy * other_planet.mass)) / total_mass
+
+                    # Resulting planet takes 80% of the sum of the original two radii and 90% of the original two masses
+                    planet.radius += (other_planet.radius * 0.8)
+                    planet.mass += (other_planet.mass * 0.9)
+
+                    speed = math.hypot(other_planet.vx - planet.vx, other_planet.vy - planet.vy)
+
+                    # The momentum of the planet colliding into the current planet
+                    relative = int((other_planet.mass * speed) / 100)
+
+                    for i in range(relative):
+
+                        px, py = perp_dirs[i % 2]
+
+                        spawn_dist = planet.radius + random.randint(5, 15)
+
+                        debris_x = other_planet.x + (px * spawn_dist)
+                        debris_y = other_planet.y + (py * spawn_dist)
+
+                        eject_speed = speed * random.uniform(0.3, 0.8)
+                        debris_vx = planet.vx + (px * eject_speed)
+                        debris_vy = planet.vy + (py * eject_speed)
+
+                        frag_mass = max(0.1, (other_planet.mass * 0.1) / relative)
+                        frag_radius = max(1, int((other_planet.radius * 0.2) / relative))
+                        color = (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))
+
+                        new_planets.append(Planet(debris_x, debris_y, debris_vx, debris_vy, frag_mass, frag_radius, color))
+
+                    to_remove.add(other_planet)
+
+    planets = [p for p in planets if p not in to_remove] + new_planets
 
     for planet in planets:
         planet.update()
