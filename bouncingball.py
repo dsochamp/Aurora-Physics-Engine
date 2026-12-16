@@ -17,16 +17,43 @@ g = 100 # The Gravitational Force Constant
 e = 0.8 # Ratio of the speed of the ball before and after a collision
 friction = 0.9
 dt = 0.05 # Time intervals to calculate at
-
-x = WIDTH // 3
-y = HEIGHT // 2
 circle_radius = 10
 
-vx = 20
-vy = 0.1
 
 clock = pygame.time.Clock()
 running = True
+
+class Ball:
+    def __init__(self, x, y, vx, vy):
+        self.x = x
+        self.y = y
+        self.vx = vx
+        self.vy = vy
+    
+    def apply_gravity(self):
+        self.vy += g * dt  
+        self.x += self.vx * dt   
+        self.y += self.vy * dt
+
+        if (self.y + circle_radius) >= HEIGHT:
+            self.y = HEIGHT - circle_radius
+            self.vy = -self.vy * e # Gives the ball a littel nudge upwards once it hits the floor
+        
+            if abs(self.vy) < 0.01:
+                self.vy = 0.0
+                self.vx *= friction
+        
+        
+            if self.vy == 0.0 and abs(self.vx) < 0.05:
+                self.vx = 0.0 # To stop infinte bouncing
+
+    def move_ball(self):
+        circle_pos = (self.x, self.y)    
+        pygame.draw.circle(screen, BLUE, circle_pos, circle_radius)
+
+balls = [
+    Ball(400, 300, 10, 1)
+]
 
 while running:
 
@@ -36,27 +63,8 @@ while running:
 
     screen.fill(WHITE)
 
-    vy += g * dt
-
-    x += vx * dt
-
-    y += vy * dt
-
-    if (y + circle_radius) >= HEIGHT:
-        y = HEIGHT - circle_radius
-        vy = -vy * e # Gives the ball a littel nudge upwards once it hits the floor
-
-        if abs(vy) < 0.01:
-            vy = 0.0
-            vx *= friction
-
-
-        if vy == 0.0 and abs(vx) < 0.05:
-            vx = 0.0 # To stop infinte bouncing
-
-    circle_pos = (x, y)
-        
-    pygame.draw.circle(screen, BLUE, circle_pos, circle_radius)
+    balls[0].apply_gravity()
+    balls[0].move_ball()
 
     pygame.display.flip()
 

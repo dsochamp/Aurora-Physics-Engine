@@ -74,13 +74,12 @@ class Planet:
 
 planets = []
 
-totalplanets = 50
+totalplanets = int(input("How many planets would you like to simulate? "))
 
 for i in range(totalplanets):
     mass = random.randint(1, 20)
     radius = int(mass / 1.2)
-    planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), 0, 0, mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
-    # int(random.randint(0, 10)), int(random.randint(0, 10))
+    planets.append(Planet(random.randint(1, canvasWIDTH), random.randint(1, canvasHEIGHT), int(random.randint(0, 10)), int(random.randint(0, 10)), mass, radius, (random.randint(20, 255), random.randint(20, 255), random.randint(20, 255))))
 
 clock = pygame.time.Clock()
 running = True
