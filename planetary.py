@@ -83,7 +83,7 @@ planets = []
 
 orbitalselection = questionary.rawselect(
     "Which orbital simulation would you like to see?",
-    choices=["Slingshot", "Binary System", "Trojan Asteroids", "Figure Eight", "Double Binary", "Rings", "Moons", "Rogue Star", "Other"],
+    choices=["Slingshot", "Center of Mass", "Figure Eight", "Double Binary", "Rogue Star", "Other"],
 ).ask()
 
 if orbitalselection == "Other":
@@ -104,7 +104,28 @@ elif orbitalselection == "Slingshot":
         Planet(850, 260, -35, 0, 0.01, 4, (120, 220, 120)),
         Planet(850, 300, -35, 0, 0.01, 4, (200, 130, 255)),
     ]
+elif orbitalselection == "Rogue Star":
+    planets = [
+        # Home system
+        Planet(500, 400, 0, 0, 40, 16, YELLOW),
+        Planet(590, 400, 0, 66.63, 0.01, 5, BLUE),
+        Planet(350, 400, 0, -51.63, 0.01, 6, (120, 220, 120)),
+        Planet(500, 180, 42.64, 0, 0.01, 7, (200, 130, 255)),
 
+        # Rogue star
+        Planet(0, 80, 45, 0, 25, 14, RED),
+    ]
+elif orbitalselection == "Center of Mass":
+    planets = [
+        # Stars
+        Planet(473.33, 400, 0, -28.85, 40, 16, YELLOW),
+        Planet(553.33, 400, 0, 57.69, 20, 12, RED),
+
+        # Planets
+        Planet(500, 620, -52.79, 0, 0.01, 5, BLUE),
+        Planet(248.85, 255, 22.89, -39.64, 0.01, 6, (120, 220, 120)),
+        Planet(820.43, 215, 20.21, 35.01, 0.01, 7, (200, 130, 255)),
+    ]
 
 pygame.init()
 
