@@ -13,3 +13,7 @@ Aurora physics engine is an open-source engine designed so that any physicist or
 ## Libraries Used
 
 I used ```pygame``` to render the object inside the engine, including creating objects and time steps for calculating positions. I also used ```questionary``` to make selecting from multiple options easier. Aside from those libraries I also used ```math``` for calculating values and ```random``` to randomly spawn objects the screen during the random option.
+
+## Installation
+
+Currently, the latest version of PlanetSim is available as a release. You might have to run either ```chmod +x [PATH_TO_FILE]``` or ```xattr -d com.apple.quarantine [PATH_TO_FILE]```.
