@@ -1,8 +1,4 @@
-import pygame
-import questionary
-import sys
-import math
-import random
+import pygame, sys, math, random, questionary, csv
 
 WIDTH, HEIGHT = 1000, 800
 
@@ -83,10 +79,10 @@ planets = []
 
 orbitalselection = questionary.rawselect(
     "Which orbital simulation would you like to see?",
-    choices=["Slingshot", "Center of Mass", "Figure Eight", "Double Binary", "Rogue Star", "Other"],
+    choices=["Slingshot", "Center of Mass", "Figure Eight", "Double Binary", "Rogue Star", "Random", "Import"],
 ).ask()
 
-if orbitalselection == "Other":
+if orbitalselection == "Random":
     totalplanets = int(input("How many planets would you like to simulate? "))
 
     for i in range(totalplanets):
@@ -104,6 +100,13 @@ elif orbitalselection == "Slingshot":
         Planet(850, 260, -35, 0, 0.01, 4, (120, 220, 120)),
         Planet(850, 300, -35, 0, 0.01, 4, (200, 130, 255)),
     ]
+elif orbitalselection == "Double Binary":
+    planets = [
+        Planet(280, 400, 0, -72.2, 20, 8, YELLOW),
+        Planet(320, 400, 0, 27.48, 20, 8, RED),
+        Planet(680, 400, 0, -27.48, 20, 8, BLUE),
+        Planet(720, 400, 0, 72.2, 20, 8, (200, 130, 255)),
+    ]
 elif orbitalselection == "Rogue Star":
     planets = [
         # Home system
@@ -114,6 +117,12 @@ elif orbitalselection == "Rogue Star":
 
         # Rogue star
         Planet(0, 80, 45, 0, 25, 14, RED),
+    ]
+elif orbitalselection == "Figure Eight":
+    planets = [
+        Planet(306, 448.62, 14.74, 13.67, 20, 10, YELLOW),
+        Planet(694, 351.38, 14.74, 13.67, 20, 10, BLUE),
+        Planet(500, 400, -29.49, -27.35, 20, 10, RED)
     ]
 elif orbitalselection == "Center of Mass":
     planets = [
@@ -126,6 +135,13 @@ elif orbitalselection == "Center of Mass":
         Planet(248.85, 255, 22.89, -39.64, 0.01, 6, (120, 220, 120)),
         Planet(820.43, 215, 20.21, 35.01, 0.01, 7, (200, 130, 255)),
     ]
+elif orbitalselection == "Import":
+    with open("data.csv", mode="r", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        header = next(reader)
+
+        for row in reader:
+            planets.append(Planet(float(row[0]), float(row[1]), float(row[2]), float(row[3]), float(row[4]), float(row[5]), (float(row[6]), float(row[7]), float(row[8]))))
 
 pygame.init()
 
