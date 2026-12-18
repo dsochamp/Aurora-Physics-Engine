@@ -51,22 +51,9 @@ class Planet:
         self.x += self.vx * dt
         self.y += self.vy * dt
 
-        if self.x > WIDTH:
-            self.x = 0
-            self.trail = []
-        elif self.x < 0:
-            self.x = WIDTH
-            self.trail = []
-        elif self.y > HEIGHT:
-            self.y = 0
-            self.trail = []
-        elif self.y < 0:
-            self.y = HEIGHT
-            self.trail = []
-        else:
-            self.trail.append((int(self.x),(int(self.y))))
-            if len(self.trail) > 300:
-                self.trail.pop(0)
+        self.trail.append((int(self.x),(int(self.y))))
+        if len(self.trail) > 300:
+            self.trail.pop(0)
 
     def draw(self, surface):
         if len(self.trail) > 1:
